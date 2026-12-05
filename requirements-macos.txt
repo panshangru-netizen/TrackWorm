@@ -1,0 +1,2 @@
+-r requirements-build.txt
+truststore==0.10.5

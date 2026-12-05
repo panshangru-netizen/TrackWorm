@@ -27,8 +27,9 @@ def main():
     parser.add_argument("--cache", required=True, type=Path)
     args = parser.parse_args()
     files = [ROOT / name for name in (".gitignore", "LICENSE", "NOTICE", "README.md", "launch.py",
-                                       "requirements-core.txt", "requirements-build.txt", "run-core.cmd")]
-    for directory in ("docs", "examples", "scripts", "tests", "trackbench", "windows"):
+                                       "requirements-core.txt", "requirements-build.txt",
+                                       "requirements-macos.txt", "run-core.cmd")]
+    for directory in (".github", "docs", "examples", "macos", "scripts", "tests", "trackbench", "windows"):
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts and path.suffix not in {".pyc", ".pyo"}
                      and "studio-host" not in path.relative_to(ROOT).parts)

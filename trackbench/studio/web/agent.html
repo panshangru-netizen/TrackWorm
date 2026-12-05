@@ -60,7 +60,7 @@
       <div class="dialog-head"><h2 id="connection-heading">连接设置</h2><button class="close" type="button" id="close-settings" aria-label="关闭连接设置">×</button></div>
       <label>AI 服务<select id="provider"></select></label>
       <label>API Key<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="输入当前服务的密钥"></label>
-      <label class="check"><input type="checkbox" id="remember">用当前 Windows 账户加密保存密钥</label>
+      <label class="check" id="remember-option" hidden><input type="checkbox" id="remember">用当前 Windows 账户加密保存密钥</label>
       <details id="advanced"><summary>模型和接口地址</summary>
         <label>基础地址<input type="url" id="url" required spellcheck="false" autocomplete="off"></label>
         <label>模型<input type="text" id="model" list="models" required spellcheck="false" autocomplete="off"><datalist id="models"></datalist></label>

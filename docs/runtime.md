@@ -2,6 +2,29 @@
 
 [首页 / Home](../README.md) · [下载 0.8.0-beta.2 / Download](https://github.com/panshangru-netizen/TrackWorm/releases/tag/v0.8.0-beta.2) · [中文操作指南](guide.zh-CN.md) · [English user guide](guide.en.md)
 
+## macOS Apple Silicon
+
+需要 **Apple Silicon 与 macOS 14 或更新系统**。解压 `TrackWorm-*-macOS-arm64.zip`，把 `TrackWorm.app` 拖到「应用程序」，然后打开。工作台使用系统 WebKit，Python 和建模依赖随包提供。内置梧桐山样区支持离线构建。GitHub 预览包使用临时签名，未做 Apple 公证。若 Gatekeeper 阻止首次运行，先核对发布页提供的 SHA-256，再在「系统设置 → 隐私与安全性」选择本次的「仍要打开」。
+
+Requires **Apple Silicon and macOS 14 or later**. Unzip the archive, move the app to Applications and open it. The app bundles Python and its build dependencies and uses system WebKit. The bundled Wutong sample builds offline. Preview bundles are ad-hoc signed and lack Apple notarization. If Gatekeeper blocks the first launch, verify the published SHA-256, then use **System Settings → Privacy & Security → Open Anyway** for this app.
+
+```sh
+shasum -a 256 -c TrackWorm-0.8.0-beta.2-macOS-arm64.zip.sha256
+```
+
+编辑、三维预览、`.twproj`、AC ZIP、OBJ 和 FBX 导出都在 Mac 上运行。用 Windows 版 Assetto Corsa 和 Content Manager 试跑。已有可写的 Windows 游戏目录时可以手动指定。AI 工作台的 API 密钥用于当前会话。 / Build, preview and export on the Mac. For an in-game run, use Assetto Corsa and Content Manager on Windows. A mounted Windows installation can be selected as the track destination. API keys entered in the AI workbench last for the current session.
+
+从源码打包需要 Xcode Command Line Tools 和原生 ARM64 Python 3.14。 / A source build requires the Xcode Command Line Tools and native ARM64 Python 3.14.
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: -r requirements-macos.txt
+.venv/bin/python scripts/build-macos.py
+.venv/bin/python scripts/verify-macos.py dist/*-macOS-arm64.zip
+```
+
+GitHub Actions 用 Apple Silicon runner 跑测试、打包、校验签名与架构，并从 ZIP 解压后离线构建双向赛道。推送 `v*-macos.*` 标签会在同一仓库发布通过验证的 ZIP 和校验文件。 / Actions tests the source, verifies the archived ARM64 app and builds a round-trip offline. Pushing a matching tag publishes the verified ZIP and checksum in that repository.
+
 ### 我该下载哪个文件？ · Which file should I download?
 
 | 文件 / File | 怎么用 / When to choose it |

@@ -4,6 +4,7 @@ from contextlib import closing
 import os
 from pathlib import Path
 import sqlite3
+import sys
 
 DATABASE = ".trackworm-projects.sqlite3"
 LEGACY_DATABASE = ".trackworkbench-projects.sqlite3"
@@ -36,7 +37,10 @@ def studio_data():
     if custom:
         return Path(custom)
     local = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local/share")
-    return _directory(local / "TrackWorm", local / "TrackWorkbench")
+    existing = _directory(local / "TrackWorm", local / "TrackWorkbench")
+    if sys.platform == "darwin" and not os.environ.get("LOCALAPPDATA"):
+        return _directory(Path.home() / "Library/Application Support/TrackWorm", existing)
+    return existing
 
 
 def projects_directory(documents):
@@ -72,4 +76,7 @@ def default_cache():
     if os.environ.get("LOCALAPPDATA") or configured("STUDIO_DATA", "TRACKWORKBENCH_STUDIO_DATA"):
         return studio_data() / "cache"
     parent = Path.home() / ".cache"
-    return _directory(parent / "trackworm", parent / "trackworkbench")
+    existing = _directory(parent / "trackworm", parent / "trackworkbench")
+    if sys.platform == "darwin":
+        return _directory(studio_data() / "cache", existing)
+    return existing

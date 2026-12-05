@@ -1,12 +1,14 @@
 # TrackWorm · 把真实道路做成神力科莎赛道 / Real roads in Assetto Corsa
 
-想在《神力科莎》里开一趟常走的山路，或者把附近一片街区做成自由漫游地图？在世界地图上选好路线或范围，TrackWorm 就能用当地的道路和高程数据在 Windows 上生成一版可编辑的赛道。先看走线、试跑，再手动修路宽、坡度和树木，也可以请 Agent 拟好改动。做城区时可以分片圈选，先把熟悉的一块跑起来，后续再做相邻区域。
+想在《神力科莎》里开一趟常走的山路，或者把附近一片街区做成自由漫游地图？在世界地图上选好路线或范围，TrackWorm 就能用当地的道路和高程数据生成一版可编辑的赛道。编辑器支持 Windows x64 和 Apple Silicon Mac。先看走线、试跑，再手动修路宽、坡度和树木，也可以请 Agent 拟好改动。做城区时可以分片圈选，先把熟悉的一块跑起来，后续再做相邻区域。
 
-Pick a road you know on the world map. TrackWorm uses the area’s roads and elevation to build a first draft for Assetto Corsa on Windows. Preview it, take a drive and refine the track. Edit widths, grades and vegetation by hand, or ask an agent to draft the changes for you to review. For a city, work district by district: draw an area, build its connected roads, then explore the branches in free roam.
+Pick a road you know on the world map. TrackWorm uses the area’s roads and elevation to build a first draft for Assetto Corsa on Windows x64 or Apple Silicon. Preview it, take a drive and refine the track. Edit widths, grades and vegetation by hand, or ask an agent to draft the changes for you to review. For a city, work district by district: draw an area, build its connected roads, then explore the branches in free roam.
 
 [![Windows x64 beta.2 download](https://img.shields.io/badge/Windows_x64-v0.8.0--beta.2-0969DA)](https://github.com/panshangru-netizen/TrackWorm/releases/tag/v0.8.0-beta.2) [![PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-2DA44E)](LICENSE)
 
 [下载 / Downloads](https://github.com/panshangru-netizen/TrackWorm/releases/tag/v0.8.0-beta.2) · [中文指南](docs/guide.zh-CN.md) · [English guide](docs/guide.en.md) · [运行环境 / Requirements](docs/runtime.md) · [Agent Skill / 本地接口](trackbench/studio/data/skills/trackworm/SKILL.md)
+
+Apple Silicon 用户可从带有 macOS 构建的预览 Release 或 Actions 下载 `*-macOS-arm64.zip`。解压后打开 `TrackWorm.app`，需要 macOS 14 或更新系统。 / On Apple Silicon, download the ZIP from a macOS preview release or Actions. Unzip and open the included app on macOS 14 or later. [macOS 安装与构建 / macOS install and build](docs/runtime.md#macos-apple-silicon)
 
 ![TrackWorm 构建的山地道路与地形 / Mountain roads and terrain rendered from a TrackWorm build](docs/media/trackworm-terrain.webp)
 
@@ -16,7 +18,7 @@ Pick a road you know on the world map. TrackWorm uses the area’s roads and ele
 
 **From the editor.** Open **Expert mode → AI workbench**, then choose a project, model and the files to include. Ask for a recipe review or a change to vegetation density. Review the proposed operations and file or setting changes before choosing **Confirm apply locally**. You can follow build progress, cancel a job or open its result. The editor also lets you change settings and save a JSON recipe directly.
 
-**从本地程序接入 / From a local tool.** 运行 `TrackWorm.exe --studio-server`，打开终端显示的本机地址。 / Start `TrackWorm.exe --studio-server` and use the loopback URL it prints.
+**从本地程序接入 / From a local tool.** Windows 运行 `TrackWorm.exe --studio-server`，macOS 运行 `./TrackWorm.app/Contents/MacOS/TrackWorm --studio-server`。使用终端显示的本机地址。 / Use the loopback URL printed by the command for your OS.
 
 | 本地接口 / Endpoint | 用途和返回 / Purpose and response |
 | --- | --- |

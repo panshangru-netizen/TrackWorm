@@ -81,6 +81,12 @@ class StudioServerTests(unittest.TestCase):
             Event().wait(0.035)
         self.fail(f"Job {identifier} did not finish.")
 
+    def test_binding_loopback_requires_no_hostname_lookup(self):
+        with patch("socket.getfqdn", side_effect=AssertionError("lookup during bind")):
+            with make_studio(self.root / "offline-cache", self.root / "offline-outputs") as server:
+                self.assertEqual(server.server_name, "127.0.0.1")
+                self.assertGreater(server.server_port, 0)
+
     def test_packaged_web_map_search_and_two_directions(self):
         status, headers, data = self.request("GET", "/")
         self.assertEqual(status, 200)

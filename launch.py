@@ -34,7 +34,7 @@ def main(argv=None):
     args = make_parser().parse_args(argv)
     if args.licenses:
         resources = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
-        licenses = resources / "windows" / "licenses"
+        licenses = resources / "macos" / "licenses" if sys.platform == "darwin" and getattr(sys, "frozen", False) else resources / "windows" / "licenses"
         paths = [resources / "LICENSE", resources / "NOTICE", licenses / "README.md"]
         paths.extend(path for path in sorted(licenses.rglob("*")) if path.is_file() and path not in paths)
         for path in paths:
@@ -61,8 +61,18 @@ def main(argv=None):
     if args.classic:
         from trackbench.ui import run
         return run(route_path=args.route)
-    from trackbench.studio.desktop import run
-    return run(route_path=args.route, serve_only=args.studio_server)
+    try:
+        from trackbench.studio.desktop import run
+
+        return run(route_path=args.route, serve_only=args.studio_server)
+    except Exception:
+        if not args.studio_server:
+            raise
+        # Keep headless startup errors visible to terminals and CI.
+        import traceback
+
+        traceback.print_exc()
+        return 1
 
 
 if __name__ == "__main__":

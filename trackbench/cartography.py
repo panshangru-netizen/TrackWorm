@@ -6,6 +6,7 @@ from io import BytesIO
 from math import ceil, floor, log10
 import os
 from pathlib import Path
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -122,12 +123,17 @@ def _terrain(frame, ground, progress):
 
 @lru_cache(maxsize=20)
 def _font(size, bold=False):
-    win = Path(os.environ.get("WINDIR", "C:/Windows"))/"Fonts"
-    for file in (win/("msyhbd.ttc" if bold else "msyh.ttc"),
-                 Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
-                 "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"):
+    win = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+    candidates = [(win / ("msyhbd.ttc" if bold else "msyh.ttc"), 0),
+                  ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 0),
+                  ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", 0)]
+    if sys.platform == "darwin":
+        system = Path("/System/Library/Fonts")
+        candidates[:0] = [(system / "Hiragino Sans GB.ttc", 2 if bold else 0),
+                          (system / ("STHeiti Medium.ttc" if bold else "STHeiti Light.ttc"), 1)]
+    for file, index in candidates:
         try:
-            return ImageFont.truetype(str(file), size)
+            return ImageFont.truetype(str(file), size, index=index)
         except OSError:
             continue
     return ImageFont.load_default(size=size)

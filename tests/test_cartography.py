@@ -4,6 +4,7 @@ from dataclasses import replace
 from io import BytesIO
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from zipfile import ZipFile
@@ -11,7 +12,7 @@ from zipfile import ZipFile
 from PIL import Image, ImageDraw
 import numpy as np
 
-from trackbench.cartography import Frame, SWAY, _map_panel, render_maps
+from trackbench.cartography import Frame, SWAY, _font, _map_panel, render_maps
 from trackbench.backend.geography import LocalFrame
 from trackbench.export import export_ac
 from trackbench.geometry import Mesh, TrackModel
@@ -42,6 +43,13 @@ def pixel_reader(ini, image):
 
 
 class CartographyTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "darwin", "macOS system fonts")
+    def test_macos_poster_font_has_distinct_chinese_glyphs(self):
+        for bold in (False, True):
+            with self.subTest(bold=bold):
+                font = _font(24, bold)
+                self.assertNotEqual(bytes(font.getmask("赛")), bytes(font.getmask("道")))
+
     def test_geographic_snapshot_preserves_context_beyond_selected_road_and_north_is_up(self):
         world = LocalFrame(22.55,114.23)
         frame = Frame(1.,120.,60.,(240,120))

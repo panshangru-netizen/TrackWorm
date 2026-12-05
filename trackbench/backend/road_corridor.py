@@ -233,15 +233,13 @@ def ground_cells(grid, hole, corridor, shoulder, blend, progress, *, drain=0.):
     # Simplifying only the outer contours leaves the pavement seam exact.
     distances = [shoulder]
     if drain:
-        distances.extend((shoulder+drain/2, shoulder+drain))
+        distances.extend((shoulder + drain / 2, shoulder + drain))
+    # The shoulder edge and both ditch breaks need to match the height sampler.
+    bands = [corridor.buffer(distance, quad_segs=4) for distance in distances]
     if blend:
-        distances.extend(shoulder + drain + f*blend for f in (.24, .6, 1.))
-    outline = corridor.simplify(.12, preserve_topology=True)
-    # The first ring is the edge of the level shoulder. Approximation here lets
-    # cut/fill interpolate back into the level strip on the inside of a bend.
-    bands = [corridor.buffer(shoulder, quad_segs=4)]
-    bands.extend(outline.buffer(d, quad_segs=4).simplify(.16, preserve_topology=True)
-                 for d in distances[1:])
+        outline = corridor.simplify(.12, preserve_topology=True)
+        bands.extend(outline.buffer(shoulder + drain + fraction * blend, quad_segs=4)
+                     .simplify(.16, preserve_topology=True) for fraction in (.24, .6, 1.))
     boundaries = [prep(band.boundary) for band in bands]
     hole_test = prep(hole)
     count = grid.cell_count()

@@ -275,6 +275,7 @@ function setProvider(id) {
 }
 async function loadConnection() {
   config=await api('/api/ai/config');
+  el('remember-option').hidden=!config.can_remember;
   const groups=[['国内服务',['deepseek','qwen','zhipu']],['美国服务',['openai','anthropic','gemini']],['本机或其他接口',['ollama','custom']]];
   el('provider').replaceChildren(...groups.map(([label,ids])=>{
     const group=make('optgroup'); group.label=label;

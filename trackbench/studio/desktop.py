@@ -56,6 +56,16 @@ def _run_window(arguments):
 
 
 def _desktop_window(url, data_dir):
+    if sys.platform == "darwin" and getattr(sys, "frozen", False):
+        import ctypes
+
+        host = ctypes.CDLL(str(Path(sys._MEIPASS) / "libTrackWormStudio.dylib"))
+        run_window = host.trackworm_run_window
+        run_window.argtypes = [ctypes.c_char_p]
+        run_window.restype = ctypes.c_int
+        if run_window(url.encode("ascii")):
+            raise RuntimeError("未能打开 TrackWorm 工作台窗口。")
+        return
     if sys.platform == "win32":
         import ctypes
         frozen = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))

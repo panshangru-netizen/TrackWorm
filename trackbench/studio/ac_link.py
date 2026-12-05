@@ -7,6 +7,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import stat
+import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from threading import Lock
 from urllib.parse import quote, urlencode
@@ -87,6 +88,8 @@ def _steam_roots():
     ]
     if os.environ.get("ProgramFiles(x86)"):
         values.append(os.path.join(os.environ["ProgramFiles(x86)"], "Steam"))
+    if sys.platform == "darwin":
+        values.append(str(Path.home() / "Library/Application Support/Steam"))
     for value in dict.fromkeys(v for v in values if v):
         base = Path(value)
         libraries = [base]

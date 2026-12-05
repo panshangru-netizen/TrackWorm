@@ -199,6 +199,7 @@ class Connection:
                               for p in PROVIDERS],
                 "has_key": bool(self.secret),
                 "remember": bool(self.envelope),
+                "can_remember": os.name == "nt",
             }
 
     def set(self, body):

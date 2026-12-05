@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import socket
+from socketserver import TCPServer
 import subprocess
 import sys
 from tempfile import TemporaryDirectory, mkdtemp
@@ -742,6 +743,12 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 class _StudioServer(ThreadingHTTPServer):
+    def server_bind(self):
+        # Numeric loopback addresses do not need HTTPServer's reverse DNS
+        # lookup. An offline studio must be able to bind without a resolver.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
     def server_close(self):
         try:
             super().server_close()

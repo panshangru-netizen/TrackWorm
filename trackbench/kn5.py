@@ -105,10 +105,13 @@ def _road_tangents(positions, uvs, normals, indices):
     return tangent, length
 
 
-def _mesh_record(name, mesh, vertex_ids, indices, material_id, progress=None, *, visible=True, track=None):
+def _mesh_record(name, mesh, vertex_ids, indices, material_id, progress=None, *,
+                 visible=True, track=None, vertex_arrays=None):
     checkpoint(progress)
-    positions,normals,uvs = (np.asarray(data,dtype=np.float64)[vertex_ids]
-                              for data in (mesh.positions,mesh.normals,mesh.uvs))
+    if vertex_arrays is None:
+        vertex_arrays = tuple(np.asarray(data, dtype=np.float64)
+                              for data in (mesh.positions, mesh.normals, mesh.uvs))
+    positions, normals, uvs = (array[vertex_ids] for array in vertex_arrays)
     if not all(np.isfinite(a).all() for a in (positions,normals,uvs)):
         raise ValueError(f"{mesh.name}: non-finite vertex")
     if (np.linalg.norm(normals,axis=1)<1e-8).any():
@@ -179,10 +182,16 @@ def write_kn5(track, markers, stream, *, geometry=True, progress=None):
             wall = guardrail_wall(mesh, step, pavement=pavement)
         draws = [(mesh, MATERIALS[key][0], True)] if wall is None else [
             (mesh, "GUARDRAIL", True), (wall, "1WALL", False)]
+        material_id = used.index(key)
         for draw, prefix, visible in draws:
+            # Large collision meshes produce many chunks. Convert each vertex array once.
+            checkpoint(step)
+            arrays = tuple(np.asarray(data, dtype=np.float64)
+                           for data in (draw.positions, draw.normals, draw.uvs))
             for part, (ids, indices) in enumerate(_chunks(draw, step, physics=prefix[0].isdigit())):
                 name = f"{prefix}_{mesh_index:03}_{part:03}"
-                stream.write(_mesh_record(name, draw, ids, indices, used.index(key), step, visible=visible,track=track))
+                stream.write(_mesh_record(name, draw, ids, indices, material_id, step,
+                                          visible=visible, track=track, vertex_arrays=arrays))
                 meshes += 1
                 vertices += len(ids)
                 triangles += len(indices) // 6
